@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>St. Anne — School Bill Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1B2D5B;--navy-l:#2a4585;--gold:#B8941A;--gold-l:#e6c050;--cream:#FAFAF7;--cream-d:#F0EFE9;--white:#fff;--bdr:#DDD9CE;--text:#1A1A1A;--tmid:#3a4869;--tlt:#8A8A8A;--ok:#2D6B4F;--err:#9B1C1C;--sh-s:0 1px 3px rgba(0,0,0,.08);--sh-m:0 4px 12px rgba(0,0,0,.1);--sh-l:0 8px 32px rgba(0,0,0,.14);--r:8px;--rl:12px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* HEADER */
+.ah{background:var(--navy);color:#fff;padding:0 20px;display:flex;align-items:center;gap:16px;height:58px;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(27,45,91,.4)}
+.lm{width:34px;height:34px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:var(--navy);flex-shrink:0}
+.at{font-family:'Playfair Display',serif;font-weight:600;font-size:15px}.as{font-size:11px;color:rgba(255,255,255,.55);margin-top:-2px}
+.hs{flex:1}
+.ti{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,.8)}
+.td{width:7px;height:7px;border-radius:50%}.t1{background:#4ade80}.t2{background:#fb923c}.t3{background:#a78bfa}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif}
+.hbtn:hover{background:rgba(255,255,255,.22)}
+
+/* TABS */
+.tabs{display:flex;background:var(--navy-l);padding:0 20px;gap:2px;border-bottom:1px solid rgba(0,0,0,.1)}
+.tbtn{padding:10px 18px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);cursor:pointer;border:none;border-bottom:3px solid transparent;background:none;transition:all .2s;font-family:'DM Sans',sans-serif;letter-spacing:.02em}
+.tbtn:hover{color:rgba(255,255,255,.9)}.tbtn.active{color:var(--gold-l);border-bottom-color:var(--gold-l);font-weight:600}
+
+/* PANELS */
+.tab-panel{display:none}.tab-panel.active{display:block}
+.smbar{display:flex;background:#fff;border-bottom:2px solid var(--bdr);padding:0 16px;gap:0}
+.smbtn{padding:10px 20px;font-size:13px;font-weight:500;border:none;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--tlt);font-family:'DM Sans',sans-serif;transition:all .15s}
+.smbtn:hover{color:var(--navy)}.smbtn.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+.gen-layout{display:grid;grid-template-columns:400px 1fr;height:calc(100vh - 138px);overflow:hidden}
+
+/* FORM PANEL */
+.fp{background:#fff;border-right:1px solid var(--bdr);overflow-y:auto;overflow-x:hidden;height:100%;padding:16px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.fs{background:#fff;border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.fsh{background:var(--cream-d);padding:9px 13px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--tmid);border-bottom:1px solid var(--bdr)}
+.fsb{padding:13px;display:flex;flex-direction:column;gap:11px}
+.fr{display:flex;flex-direction:column;gap:4px}
+.fr label{font-size:12px;font-weight:500;color:var(--tmid)}
+.fr input,.fr select{width:100%;padding:7px 10px;border:1px solid var(--bdr);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;transition:border-color .15s}
+.fr input:focus,.fr select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(27,45,91,.08)}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hint{font-size:11px;color:var(--tlt)}
+.tg{display:flex;border:1px solid var(--bdr);border-radius:6px;overflow:hidden}
+.tgb{flex:1;padding:7px 8px;font-size:12px;font-weight:500;border:none;cursor:pointer;background:#fff;color:var(--tmid);transition:all .15s;font-family:'DM Sans',sans-serif;text-align:center}
+.tgb+.tgb{border-left:1px solid var(--bdr)}.tgb.active{background:var(--navy);color:#fff}
+
+/* BUTTONS */
+.btn{padding:8px 15px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif}
+.btn-p{background:var(--navy);color:#fff}.btn-p:hover{background:var(--navy-l)}
+.btn-g{background:var(--gold);color:#fff}.btn-g:hover{background:#9a7a12}
+.btn-o{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn-o:hover{background:var(--cream-d)}
+.btn-gh{background:transparent;color:var(--tmid);border:1px solid var(--bdr)}.btn-gh:hover{background:var(--cream-d)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:6px 11px;font-size:12px}
+.mt8{margin-top:8px}
+
+/* PREVIEW PANEL */
+.pp{background:var(--cream-d);overflow-y:auto;overflow-x:hidden;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ptb{display:flex;align-items:center;gap:10px;width:100%;max-width:660px}
+.plabel{font-size:12px;font-weight:500;color:var(--tlt);flex:1}
+.pmi{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--bdr);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--tmid)}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+/* BILL PAPER (preview) */
+.bill-paper{width:100%;max-width:680px;background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);box-shadow:var(--sh-m);font-family:'Crimson Pro','Times New Roman',serif}
+.bpi{padding:18px 22px}
+.bsh{text-align:center;padding-bottom:9px;border-bottom:2px solid var(--navy);margin-bottom:10px}
+.blogo{max-height:52px;max-width:70px;display:block;margin:0 auto 5px}
+.bcrest{width:44px;height:44px;border:2px solid var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);font-weight:700}
+.bsn{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.bss{font-size:11px;color:var(--tmid);font-family:'DM Sans',sans-serif}
+.bsr{display:flex;align-items:baseline;gap:5px;margin-bottom:5px;font-size:13px}
+.bfl{font-weight:700;white-space:nowrap;font-family:'Crimson Pro',serif}
+.bfv{border-bottom:1.5px solid #333;flex:1;min-width:60px;padding:0 3px;font-style:italic}
+.bt{text-align:center;margin:7px 0 9px}
+.btitle{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;font-style:italic}
+.btable{width:100%;border-collapse:collapse;font-size:12.5px}
+.btable td{padding:2.5px 5px;border:.5px solid #555;vertical-align:middle}
+.ci{width:54%}.cc{width:11%;text-align:center;white-space:nowrap}.ca{width:18%;text-align:right;font-weight:500}.cp{width:17%;font-size:10.5px;text-align:center}
+.btr td{font-weight:700;font-size:13px;background:#f8f8f6}.ber td{height:5px;padding:1.5px}
+.bar td{border:.5px solid #555}
+
+/* SETTINGS */
+.sl{max-width:880px;margin:0 auto;padding:22px;display:flex;flex-direction:column;gap:22px}
+.ss{background:#fff;border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden}
+.ssh{background:var(--navy);color:#fff;padding:11px 18px;font-size:13px;font-weight:600;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between}
+.ssb{padding:18px}
+.ltabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.ltb{padding:5px 11px;border-radius:4px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--bdr);background:#fff;color:var(--tmid);transition:all .15s;font-family:'DM Sans',sans-serif}
+.ltb.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ftable{width:100%;border-collapse:collapse;font-size:13px}
+.ftable th{background:var(--cream-d);padding:7px 9px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--tmid);border-bottom:1px solid var(--bdr);text-align:left}
+.ftable th:not(:first-child){text-align:right}
+.ftable td{padding:6px 9px;border-bottom:1px solid var(--cream-d);vertical-align:middle}
+.ftable td:not(:first-child){text-align:right}
+.ftable tr:last-child td{border-bottom:none}
+.enum{background:none;border:none;border-bottom:1.5px dashed #ccc;width:68px;text-align:right;padding:1px 3px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer}
+.enum:focus{outline:none;border-bottom-color:var(--navy);background:#eef2ff}
+.tbadge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600}
+.ball{background:#dbeafe;color:#1e40af}.bt1{background:#dcfce7;color:#15803d}.bt2{background:#fef3c7;color:#b45309}.bt3{background:#ede9fe;color:#6d28d9}
+.ttable{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+.ttable th,.ttable td{padding:6px 9px;border:1px solid var(--bdr);text-align:center}
+.ttable th{background:var(--cream-d);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--tmid)}
+.ttable td:first-child{text-align:left;font-weight:500}
+.tenum{background:none;border:none;border-bottom:1px dashed #ccc;width:52px;text-align:center;padding:1px 2px;font-size:12.5px;font-family:'DM Sans',sans-serif}
+.tenum:focus{outline:none;border-bottom-color:var(--navy);background:#eef2ff}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dc{border:1px solid var(--bdr);border-radius:var(--r);padding:15px;display:flex;flex-direction:column;gap:7px}
+.dci{font-size:20px}.dct{font-size:13px;font-weight:600}.dcd{font-size:12px;color:var(--tlt);line-height:1.4}
+.lupa{border:2px dashed var(--bdr);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;transition:border-color .15s}
+.lupa:hover{border-color:var(--navy)}
+
+/* WIZARD */
+.wo{position:fixed;inset:0;background:rgba(10,18,40,.7);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px);opacity:0;transition:opacity .3s;pointer-events:none}
+.wo.vis{opacity:1;pointer-events:all}
+.wm{background:#fff;border-radius:16px;width:100%;max-width:510px;box-shadow:0 24px 80px rgba(0,0,0,.32);overflow:hidden;transform:translateY(22px) scale(.97);transition:transform .3s}
+.wo.vis .wm{transform:translateY(0) scale(1)}
+.wt{background:var(--navy);padding:22px 22px 0;position:relative}
+.wsi{display:flex;gap:6px;margin-bottom:14px}
+.wsd{height:4px;border-radius:2px;flex:1;background:rgba(255,255,255,.2);transition:background .3s}
+.wsd.done{background:var(--gold)}.wsd.active{background:#fff}
+.wclose{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s;font-family:'DM Sans',sans-serif}
+.wclose:hover{background:rgba(255,255,255,.3)}
+.wstitle{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:3px}
+.wssub{font-size:12.5px;color:rgba(255,255,255,.6);margin-bottom:18px}
+.wb{padding:22px;display:flex;flex-direction:column;gap:13px}
+.wa{padding:0 22px 22px;display:flex;gap:9px;justify-content:flex-end}
+
+/* PRINT PREVIEW */
+.ppo{position:fixed;inset:0;background:rgba(10,18,40,.85);z-index:900;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.ppo.vis{display:flex}
+.ppc{background:#444;padding:18px;border-radius:var(--rl);width:100%;max-width:740px}
+.pptb{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#fff}
+.pptb h3{font-family:'Playfair Display',serif;font-size:17px}
+
+/* PRINT AREA */
+#printArea{background:#fff;width:210mm;margin:0 auto;font-family:'Crimson Pro','Times New Roman',serif;box-shadow:var(--sh-l)}
+.ppage{width:210mm;min-height:297mm;display:flex;flex-direction:column;padding:8mm 12mm}
+.pslot{flex:1;padding:3mm 0;display:flex;flex-direction:column;justify-content:flex-start}
+.pcut{border-top:1.5px dashed #aaa;margin:2mm 0;position:relative;text-align:center}
+.pcut::after{content:"✂  cut here";background:#fff;padding:0 8px;font-size:8px;color:#aaa;font-family:'DM Sans',sans-serif;position:absolute;left:50%;transform:translateX(-50%) translateY(-50%)}
+.phdr{text-align:center;margin-bottom:3mm}
+.plogo{max-height:13mm;max-width:18mm;display:block;margin:0 auto 2mm}
+.pcrest{width:40px;height:40px;border:2px solid #1B2D5B;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 3px;font-family:'Playfair Display',serif;font-size:13px;color:#1B2D5B;font-weight:700}
+.psn{font-family:'Playfair Display',serif;font-size:13pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.pss{font-size:9.5pt;margin-top:1mm}
+.pdiv{border-top:2px solid #1B2D5B;margin:2.5mm 0}
+.pstrow{display:flex;align-items:baseline;gap:4px;margin-bottom:2mm;font-size:11pt}
+.pfl{font-weight:700;white-space:nowrap}.pfv{border-bottom:1.2px solid #333;flex:1;padding:0 3px;font-style:italic;min-width:35mm}
+.ptitle{text-align:center;font-size:12.5pt;font-weight:700;font-style:italic;font-family:'Playfair Display',serif;margin:1.5mm 0}
+.ptbl{width:100%;border-collapse:collapse;font-size:10pt}
+.ptbl td{padding:1.2mm 2.5mm;border:.5pt solid #444;vertical-align:middle}
+.ptci{width:54%}.ptcc{width:11%;text-align:center;white-space:nowrap}.ptca{width:18%;text-align:right;font-weight:600}.ptcp{width:17%;font-size:8pt;text-align:center}
+.ptbtr td{font-weight:700;font-style:italic;background:#f8f8f6}.ptber td{height:3.5mm}.ptbar td{border:.5pt solid #444}
+
+/* TOAST */
+.tc{position:fixed;bottom:22px;right:22px;z-index:2000;display:flex;flex-direction:column;gap:7px}
+.toast{background:#1a1a1a;color:#fff;padding:9px 15px;border-radius:8px;font-size:12.5px;box-shadow:var(--sh-l);display:flex;align-items:center;gap:8px;animation:tin .2s ease;max-width:300px}
+.toast.ok{border-left:3px solid var(--ok)}.toast.err{border-left:3px solid var(--err)}
+@keyframes tin{from{transform:translateX(18px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* PRINT MEDIA */
+@media print{
+  body>*{display:none!important}
+  .ppo{display:block!important;position:static!important;background:none!important;padding:0!important;overflow:visible!important;z-index:auto!important}
+  .ppc{display:block!important;background:none!important;padding:0!important;border-radius:0!important;max-width:none!important;width:100%!important}
+  .pptb{display:none!important}
+  #printArea{display:block!important;width:100%!important;margin:0!important;box-shadow:none!important}
+  .ppage{width:100%!important;min-height:297mm;padding:10mm 12mm}
+  @page{size:A4;margin:0}
+}
+
+/* Utilities */
+.b2sec{display:none}.b2sec.vis{display:block}
+.btabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:14px;gap:0}
+.btab{padding:9px 20px;font-size:13px;font-weight:500;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;cursor:pointer;color:var(--tlt);font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.btab:hover{color:var(--navy)}.btab.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+.btab-badge{display:inline-block;background:var(--cream-d);color:var(--tmid);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:5px}
+.btab.active .btab-badge{background:var(--navy);color:#fff}
+.bpanel{display:none}.bpanel.active{display:flex;flex-direction:column;gap:11px}
+.divider{border:none;border-top:1px solid var(--bdr);margin:10px 0}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600;background:var(--cream-d);color:var(--tmid)}
+.bg{background:#fef3c7;color:var(--gold)}
+.ovx{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<!-- WIZARD -->
+<div class="wo" id="wo">
+ <div class="wm">
+  <div class="wt">
+   <div class="wsi" id="wsi"></div>
+   <button class="wclose" onclick="closeWizard()">✕</button>
+   <div id="wstitle" class="wstitle"></div>
+   <div id="wssub" class="wssub"></div>
+  </div>
+  <div class="wb" id="wb"></div>
+  <div class="wa" id="wa"></div>
+ </div>
+</div>
+
+
+<!-- ADMIN SETUP WIZARD -->
+<div class="wo" id="awo">
+ <div class="wm" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column">
+  <div class="wt">
+   <div class="wsi" id="awsi"></div>
+   <button class="wclose" onclick="closeAdminWiz()">✕</button>
+   <div id="awstitle" class="wstitle"></div>
+   <div id="awssub" class="wssub"></div>
+  </div>
+  <div class="wb" id="awb" style="overflow-y:auto;flex:1"></div>
+  <div class="wa" id="awa"></div>
+ </div>
+</div>
+
+<!-- PRINT PREVIEW -->
+<div class="ppo" id="ppo">
+ <div class="ppc">
+  <div class="pptb">
+   <h3>📄 Print Preview — A4 Sheet</h3>
+   <div style="display:flex;gap:9px">
+    <button class="btn btn-p btn-sm" onclick="doPrint()">🖨 Print / Save as PDF</button>
+    <button class="btn btn-gh btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="closePP()">✕ Close</button>
+   </div>
+  </div>
+  <div id="printArea"></div>
+ </div>
+</div>
+
+<!-- TOAST -->
+<div class="tc" id="tc"></div>
+
+<!-- HEADER -->
+<header class="ah">
+ <div class="lm" id="lm">SA</div>
+ <div><div class="at">School Bill Generator</div><div class="as" id="hSchool">St. Anne Catholic School</div></div>
+ <div class="hs"></div>
+ <div class="ti"><div class="td t3" id="termDot"></div><span id="termText">3rd Term · 2025–2026</span></div>
+ <button class="hbtn" onclick="openWizard()">⚙ Setup Wizard</button>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+ <button class="tbtn active" id="tab-gen-btn" onclick="switchTab('gen',this)">📝 Bill Generator</button>
+ <button class="tbtn" id="tab-set-btn" onclick="switchTab('set',this)">⚙ Settings &amp; Fees</button>
+</div>
+
+<!-- GENERATOR TAB -->
+<div class="tab-panel active" id="tab-gen">
+
+ <!-- Sub-mode bar -->
+ <div class="smbar">
+  <button class="smbtn active" id="sm-ind-btn" onclick="setSubMode('ind',this)">Individual Bill</button>
+  <button class="smbtn" id="sm-full-btn" onclick="setSubMode('full',this)">Full Term Sheet</button>
+ </div>
+
+ <!-- ── INDIVIDUAL MODE ── -->
+ <div id="gen-ind" class="gen-layout">
+
+  <!-- LEFT: FORM (tabbed) -->
+  <div class="fp">
+
+   <!-- Print mode -->
+   <div class="fs">
+    <div class="fsh">Print Mode</div>
+    <div class="fsb">
+     <div class="tg">
+      <button class="tgb active" id="mb-dup" onclick="setMode('dup')">Duplicate ×2</button>
+      <button class="tgb" id="mb-diff" onclick="setMode('diff')">Two Different</button>
+     </div>
+     <div class="hint" id="modeHint">Same bill printed twice on one A4 — one for school, one for parent</div>
+    </div>
+   </div>
+
+   <!-- Bill tabs -->
+   <div class="fs" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+    <div class="btabs" id="billTabBar">
+     <button class="btab active" id="btab1" onclick="switchBillTab(1)">Bill 1</button>
+     <button class="btab" id="btab2" style="display:none" onclick="switchBillTab(2)">Bill 2 <span class="btab-badge">2nd</span></button>
+    </div>
+
+    <!-- Bill 1 panel -->
+    <div class="bpanel active" id="bp1" style="flex:1;overflow-y:auto;padding:2px 4px 4px">
+     <div class="fr"><label>Student Name</label><input type="text" id="b1n" placeholder="e.g. Ama Mensah Asante" oninput="updatePreview()"></div>
+     <div class="fr2">
+      <div class="fr"><label>Class Level</label>
+       <select id="b1lv" onchange="onLvlChange(1)">
+        <option value="nursery">Nursery</option><option value="kg">Kindergarten</option>
+        <option value="lp">Lower Primary</option><option value="up">Upper Primary</option><option value="jhs">JHS</option>
+       </select>
+      </div>
+      <div class="fr"><label>Class</label><select id="b1cl" onchange="updatePreview()"></select></div>
+     </div>
+     <div class="fr"><label>Transport Zone</label><select id="b1tr" onchange="updatePreview()"></select></div>
+     <div class="fr" id="b1ar" style="display:none"><label>Arrears (GH¢)</label><input type="number" id="b1arv" min="0" step="0.01" placeholder="0.00" oninput="updatePreview()"></div>
+     <div class="fr"><label>Term Override</label>
+      <select id="b1tm" onchange="updatePreview()">
+       <option value="">Use current term</option>
+       <option value="1">1st Term</option><option value="2">2nd Term</option><option value="3">3rd Term</option>
+      </select>
+     </div>
+    </div>
+
+    <!-- Bill 2 panel -->
+    <div class="bpanel" id="bp2" style="flex:1;overflow-y:auto;padding:2px 4px 4px">
+     <div class="fr"><label>Student Name</label><input type="text" id="b2n" placeholder="e.g. Kofi Asante Boateng" oninput="updatePreview()"></div>
+     <div class="fr2">
+      <div class="fr"><label>Class Level</label>
+       <select id="b2lv" onchange="onLvlChange(2)">
+        <option value="nursery">Nursery</option><option value="kg">Kindergarten</option>
+        <option value="lp">Lower Primary</option><option value="up">Upper Primary</option><option value="jhs">JHS</option>
+       </select>
+      </div>
+      <div class="fr"><label>Class</label><select id="b2cl" onchange="updatePreview()"></select></div>
+     </div>
+     <div class="fr"><label>Transport Zone</label><select id="b2tr" onchange="updatePreview()"></select></div>
+     <div class="fr" id="b2ar" style="display:none"><label>Arrears (GH¢)</label><input type="number" id="b2arv" min="0" step="0.01" placeholder="0.00" oninput="updatePreview()"></div>
+     <div class="fr"><label>Term Override</label>
+      <select id="b2tm" onchange="updatePreview()">
+       <option value="">Use current term</option>
+       <option value="1">1st Term</option><option value="2">2nd Term</option><option value="3">3rd Term</option>
+      </select>
+     </div>
+    </div>
+   </div>
+
+   <!-- Actions -->
+   <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;padding-bottom:4px;flex-shrink:0">
+    <button class="btn btn-p btn-full" onclick="openPP()">Preview &amp; Print</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+     <button class="btn btn-gh btn-sm" onclick="clearForm()">Clear Form</button>
+     <button class="btn btn-o btn-sm" onclick="copyBillTxt()">Copy Text</button>
+    </div>
+   </div>
+  </div>
+
+  <!-- RIGHT: PREVIEW -->
+  <div class="pp">
+   <div class="ptb">
+    <div class="plabel">Live Preview</div>
+    <div class="pmi"><div class="pdot"></div><span id="pmt">Duplicate Mode</span></div>
+   </div>
+   <div class="bill-paper"><div class="bpi" id="billPrev"></div></div>
+   <div style="font-size:11px;color:var(--tlt);text-align:center;max-width:680px">
+    Preview shows Bill 1. Click <strong>Preview &amp; Print</strong> for the full A4 layout.
+   </div>
+  </div>
+ </div>
+
+ <!-- ── FULL TERM SHEET MODE ── -->
+ <div id="gen-full" style="display:none;height:calc(100vh - 138px);overflow-y:auto;padding:22px;background:var(--cream-d)">
+  <div style="max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+
+   <!-- Info card -->
+   <div class="ss">
+    <div class="ssh">Full Term Bill Sheet</div>
+    <div class="ssb">
+     <p style="font-size:13px;color:var(--tmid);line-height:1.65;margin-bottom:12px">
+      Generates <strong>every bill</strong> for every class and transport zone combination — exactly like the original school bills. Each class appears once per transport zone, plus once as Day Student. Bills are printed two per A4 sheet.
+     </p>
+     <div class="fr"><label>Term to generate</label>
+      <div class="tg" style="margin-top:4px" id="fs-term-tg">
+       <button class="tgb fs-tbtn active" id="fs-t-cur" onclick="setFSTerm(null,this)">Current (<span id="fs-cur-label">3rd</span>)</button>
+       <button class="tgb fs-tbtn" onclick="setFSTerm('1',this)">1st Term</button>
+       <button class="tgb fs-tbtn" onclick="setFSTerm('2',this)">2nd Term</button>
+       <button class="tgb fs-tbtn" onclick="setFSTerm('3',this)">3rd Term</button>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <!-- Level selector -->
+   <div class="ss">
+    <div class="ssh">Class Levels to Include</div>
+    <div class="ssb" id="fs-levels-container"></div>
+   </div>
+
+   <!-- Count + Generate -->
+   <div class="ss">
+    <div class="ssb" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+     <div>
+      <div id="fs-count" style="font-size:15px;font-weight:600;color:var(--navy)">Calculating...</div>
+      <div class="hint" style="margin-top:3px">Bills are paired 2-per-A4-page in order: each class × each transport zone × day student</div>
+     </div>
+     <button class="btn btn-p" style="font-size:14px;padding:10px 22px" onclick="generateFullSheet()">Generate &amp; Preview All Bills</button>
+    </div>
+   </div>
+
+  </div>
+ </div>
+
+</div>
+
+<!-- SETTINGS TAB -->
+<div class="tab-panel" id="tab-set">
+ <div class="sl">
+
+  <!-- School Info -->
+  <div class="ss">
+   <div class="ssh">🏫 School Information</div>
+   <div class="ssb">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start">
+     <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="fr"><label>School Name</label><input type="text" id="s-sn" oninput="onSC()"></div>
+      <div class="fr"><label>School Location / Subtitle</label><input type="text" id="s-ss" oninput="onSC()"></div>
+      <div class="fr"><label>School Address (printed on bill)</label><input type="text" id="s-sa" placeholder="e.g. P.O. Box 58, Elmina, Central Region" oninput="onSC()"></div>
+      <div class="fr2">
+       <div class="fr"><label>Academic Year</label><input type="text" id="s-ay" oninput="onSC()"></div>
+       <div class="fr"><label>Current Term</label>
+        <select id="s-ct" onchange="onSC()">
+         <option value="1">1st Term</option><option value="2">2nd Term</option><option value="3">3rd Term</option>
+        </select>
+       </div>
+      </div>
+      <div class="fr"><label>School Reopening Date</label><input type="text" id="s-rd" placeholder="e.g. Monday, 7th September 2026" oninput="onSC()"></div>
+     </div>
+     <div style="min-width:160px">
+      <div class="hint" style="margin-bottom:7px">School Logo (appears on bill)</div>
+      <div class="lupa" id="lupa" onclick="document.getElementById('lfi').click()">
+       <input type="file" id="lfi" accept="image/*" style="display:none" onchange="handleLogo(event)">
+       <div id="lprev"><div style="font-size:28px;margin-bottom:5px">🖼</div><div class="hint">Click to upload logo</div><div class="hint">PNG / JPG</div></div>
+      </div>
+      <button class="btn btn-gh btn-sm" id="rmlogo" onclick="removeLogo()" style="display:none;margin-top:6px;font-size:11px">✕ Remove Logo</button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- Fee Config -->
+  <div class="ss">
+   <div class="ssh">💰 Fee Configuration <span class="badge bg" style="font-size:11px">Click any amount to edit inline</span></div>
+   <div class="ssb" style="padding:0">
+    <div class="ltabs" style="padding:14px 16px 0"><span id="ltabs-container"></span></div>
+    <div id="feeContainer" style="padding:2px 16px 16px"></div>
+   </div>
+  </div>
+
+  <!-- Transport -->
+  <div class="ss">
+   <div class="ssh">🚌 Transport Zones &amp; Fees per Class Level</div>
+   <div class="ssb ovx" id="transContainer"></div>
+  </div>
+
+  <!-- Bank Account -->
+  <div class="ss">
+   <div class="ssh">🏦 Bank Account Details <span style="font-size:11px;font-weight:400;opacity:.7">— printed at bottom of every bill</span></div>
+   <div class="ssb">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+     <div class="fr"><label>Bank Name</label><input type="text" id="s-bn" placeholder="e.g. GCB Bank Ltd" oninput="onBC()"></div>
+     <div class="fr"><label>Branch</label><input type="text" id="s-bb" placeholder="e.g. Elmina Branch" oninput="onBC()"></div>
+     <div class="fr"><label>Account Name</label><input type="text" id="s-ban" placeholder="e.g. St. Anne Catholic School" oninput="onBC()"></div>
+     <div class="fr"><label>Account Number</label><input type="text" id="s-bac" placeholder="e.g. 1234567890" oninput="onBC()"></div>
+    </div>
+    <div class="hint" style="margin-top:6px">💡 Leave all fields blank to hide the bank section from printed bills.</div>
+   </div>
+  </div>
+
+  <!-- Data -->
+  <div class="ss">
+   <div class="ssh">📦 Data &amp; Portability</div>
+   <div class="ssb">
+    <div class="dgrid">
+     <div class="dc"><div class="dci">💾</div><div class="dct">Export Settings</div><div class="dcd">Download all fees &amp; school info as a JSON backup file.</div><button class="btn btn-p btn-sm mt8" onclick="exportS()">Download JSON</button></div>
+     <div class="dc"><div class="dci">📂</div><div class="dct">Import Settings</div><div class="dcd">Upload a JSON backup to restore settings on this or another device.</div><input type="file" id="ifi" accept=".json" style="display:none" onchange="importS(event)"><button class="btn btn-o btn-sm mt8" onclick="document.getElementById('ifi').click()">Upload JSON</button></div>
+     <div class="dc"><div class="dci">🌐</div><div class="dct">Download Portable App Copy</div><div class="dcd">Gets you a self-contained HTML file with all your current settings baked in. Open on any PC — no setup needed.</div><button class="btn btn-g btn-sm mt8" onclick="dlPortable()">Download App + Settings</button></div>
+     <div class="dc"><div class="dci">🔄</div><div class="dct">Reset to Defaults</div><div class="dcd">Restore all fee values to the original 2025-2026 St. Anne defaults.</div><button class="btn btn-gh btn-sm mt8" style="color:var(--err);border-color:var(--err)" onclick="resetDef()">Reset All Fees</button></div>
+     <div class="dc" style="border-color:#c0392b;background:#fff8f8"><div class="dci">🗑</div><div class="dct" style="color:#c0392b">Purge All Data</div><div class="dcd">Completely wipes all school data, fees, and settings. Use before handing this app to another school. The Admin Setup Wizard will launch automatically after purging.</div><button class="btn btn-sm mt8" style="background:#c0392b;color:#fff;border:none" onclick="purgeAll()">Purge &amp; Reset</button></div>
+    </div>
+   </div>
+  </div>
+
+ </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// EMBEDDED SETTINGS (replaced when downloading portable copy)
+// ═══════════════════════════════════════════════════════════════
+const __EMBEDDED__ = /* BILL_GEN_EMBED_START */null/* BILL_GEN_EMBED_END */;
+
+// ═══════════════════════════════════════════════════════════════
+// DEFAULT FEE DATA
+// ═══════════════════════════════════════════════════════════════
+const DEFS = {
+  school:{ name:"St. Anne Catholic School", subtitle:"Nkontrodo, Elmina", address:"P.O. Box 58, Elmina, Central Region", logo:null },
+  academic:{ year:"2025-2026", term:"3", reopening:"" },
+  bank:{ name:"GCB Bank Ltd", branch:"Elmina Branch", account:"1234567890", accountName:"St. Anne Catholic School" },
+  fees:{
+    nursery:{ label:"Nursery", classes:["Nursery 1","Nursery 2"], hasArrears:false,
+      items:[
+        {id:"tuition",label:"Tuition Fee",amount:345,period:"Per Term",terms:"all"},
+        {id:"stationary",label:"Stationary",amount:5,period:"Per Term",terms:"all"},
+        {id:"maintenance",label:"Maintenance",amount:20,period:"Per Term",terms:"all"},
+        {id:"exams",label:"Exams",amount:10,period:"Per Term",terms:"all"},
+        {id:"books",label:"Books",amount:220,period:"",terms:"1"},
+        {id:"pta",label:"PTA/ Building Funds",amount:30,period:"Per Year",terms:"2"},
+        {id:"sports",label:"Sports",amount:15,period:"Per Year",terms:"2"}
+      ], feeding:{"1":490,"2":420,"3":490}
+    },
+    kg:{ label:"Kindergarten", classes:["K1","K2"], hasArrears:false,
+      items:[
+        {id:"tuition",label:"Tuition Fee",amount:355,period:"Per Term",terms:"all"},
+        {id:"stationary",label:"Stationary",amount:10,period:"Per Term",terms:"all"},
+        {id:"maintenance",label:"Maintenance",amount:20,period:"Per Term",terms:"all"},
+        {id:"exams",label:"Exams",amount:15,period:"Per Term",terms:"all"},
+        {id:"books",label:"Books",amount:450,period:"",terms:"1"},
+        {id:"pta",label:"PTA/ Building Funds",amount:30,period:"Per Year",terms:"2"},
+        {id:"sports",label:"Sports",amount:15,period:"Per Year",terms:"2"}
+      ], feeding:{"1":490,"2":420,"3":490}
+    },
+    lp:{ label:"Lower Primary", classes:["B1","B2","B3"], hasArrears:true,
+      items:[
+        {id:"tuition",label:"Tuition Fee",amount:365,period:"Per Term",terms:"all"},
+        {id:"stationary",label:"Stationary",amount:10,period:"Per Term",terms:"all"},
+        {id:"maintenance",label:"Maintenance",amount:30,period:"Per Term",terms:"all"},
+        {id:"exams",label:"Exams",amount:15,period:"Per Term",terms:"all"},
+        {id:"books",label:"Books",amount:750,period:"",terms:"1"},
+        {id:"pta",label:"PTA/ Building Funds",amount:30,period:"Per Year",terms:"2"},
+        {id:"sports",label:"Sports",amount:15,period:"Per Year",terms:"2"}
+      ], feeding:{"1":560,"2":480,"3":560}
+    },
+    up:{ label:"Upper Primary", classes:["B4","B5","B6"], hasArrears:true,
+      items:[
+        {id:"tuition",label:"Tuition Fee",amount:410,period:"Per Term",terms:"all"},
+        {id:"stationary",label:"Stationary",amount:10,period:"Per Term",terms:"all"},
+        {id:"maintenance",label:"Maintenance",amount:30,period:"Per Term",terms:"all"},
+        {id:"exams",label:"Exams",amount:20,period:"Per Term",terms:"all"},
+        {id:"ict",label:"I.C.T",amount:10,period:"Per Term",terms:"all"},
+        {id:"books",label:"Books",amount:870,period:"",terms:"1"},
+        {id:"pta",label:"PTA/ Building Funds",amount:30,period:"Per Year",terms:"2"},
+        {id:"sports",label:"Sports",amount:15,period:"Per Year",terms:"2"}
+      ], feeding:{"1":595,"2":540,"3":595}
+    },
+    jhs:{ label:"JHS", classes:["JHS 1","JHS 2","JHS 3"], hasArrears:true,
+      items:[
+        {id:"tuition",label:"Tuition Fee",amount:500,period:"Per Term",terms:"all"},
+        {id:"exams",label:"Exams",amount:20,period:"Per Term",terms:"all"},
+        {id:"maintenance",label:"Maintenance",amount:40,period:"Per Term",terms:"all"},
+        {id:"stationary",label:"Stationary",amount:10,period:"Per Term",terms:"all"},
+        {id:"ict",label:"I.C.T",amount:10,period:"Per Term",terms:"all"},
+        {id:"books",label:"Books",amount:1450,period:"",terms:"1"},
+        {id:"pta",label:"PTA/ Building Funds",amount:30,period:"Per Year",terms:"2"},
+        {id:"sports",label:"Sports",amount:15,period:"Per Year",terms:"2"}
+      ], feeding:{"1":595,"2":540,"3":595}
+    }
+  },
+  transport:[
+    {id:"ssnit",label:"SSNIT",fees:{nursery:350,kg:350,lp:350,up:350,jhs:350}},
+    {id:"elmina",label:"Elmina / Mental",fees:{nursery:420,kg:420,lp:420,up:420,jhs:420}},
+    {id:"ankaful",label:"Ankaful / Bronyibima",fees:{nursery:580,kg:650,lp:580,up:580,jhs:580}},
+    {id:"quarters",label:"Quarters",fees:{nursery:280,kg:280,lp:280,up:280,jhs:280}},
+    {id:"ataabadze",label:"Ataabadze",fees:{nursery:650,kg:650,lp:650,up:650,jhs:650}},
+    {id:"none",label:"Day Student (No Transport)",fees:{nursery:0,kg:0,lp:0,up:0,jhs:0}}
+  ]
+};
+
+
+// ═══════════════════════════════════════════════════════════════
+// BLANK STATE (used after purge)
+// ═══════════════════════════════════════════════════════════════
+function makeBlankState() {
+  const b = JSON.parse(JSON.stringify(DEFS));
+  b._blank = true;
+  b.school = { name:'', subtitle:'', address:'', logo:null };
+  b.academic = { year:'', term:'3', reopening:'' };
+  b.bank = { name:'', branch:'', account:'', accountName:'' };
+  for (const lv of Object.keys(b.fees)) {
+    for (const it of b.fees[lv].items) it.amount = 0;
+    b.fees[lv].feeding = {'1':0,'2':0,'3':0};
+  }
+  for (const z of b.transport) {
+    for (const lv of Object.keys(z.fees)) z.fees[lv] = 0;
+  }
+  return b;
+}
+function isBlank(s) { return !!(s && s._blank); }
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let S = null; // current settings
+let printMode = 'dup';
+let wizStep = 1;
+let activeLevelTab = 'nursery';
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS LOAD / SAVE
+// ═══════════════════════════════════════════════════════════════
+function loadS() {
+  if (__EMBEDDED__ !== null) {
+    try { return JSON.parse(atob(__EMBEDDED__)); } catch(e){}
+  }
+  const ls = localStorage.getItem('saSchoolBillSettings');
+  if (ls) { try { return JSON.parse(ls); } catch(e){} }
+  return JSON.parse(JSON.stringify(DEFS));
+}
+function saveS() {
+  localStorage.setItem('saSchoolBillSettings', JSON.stringify(S));
+}
+function deepMerge(target, source) {
+  const out = Object.assign({}, target);
+  for (const k of Object.keys(source)) {
+    if (source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])) {
+      out[k] = deepMerge(target[k] || {}, source[k]);
+    } else { out[k] = source[k]; }
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BILL CALCULATION
+// ═══════════════════════════════════════════════════════════════
+function calcBill(bdata) {
+  const lv = bdata.level || 'nursery';
+  const term = bdata.term || S.academic.term || '3';
+  const lvFees = S.fees[lv];
+  if (!lvFees) return null;
+
+  // Base items for this term
+  const items = [];
+  for (const it of lvFees.items) {
+    if (it.terms === 'all' || it.terms === term) {
+      items.push({ label: it.label, amount: parseFloat(it.amount) || 0, period: it.period });
+    }
+  }
+  const baseTotal = items.reduce((s, i) => s + i.amount, 0);
+
+  // Variable items
+  const varItems = [];
+  const feeding = parseFloat((lvFees.feeding || {})[term]) || 0;
+  varItems.push({ label: 'Feeding', amount: feeding, period: 'Per Term' });
+
+  let transLabel = '';
+  const trId = bdata.transport || 'none';
+  const trZone = S.transport.find(t => t.id === trId);
+  if (trZone && trId !== 'none') {
+    const trAmt = parseFloat((trZone.fees || {})[lv]) || 0;
+    transLabel = trZone.label + ' Per Term';
+    varItems.push({ label: 'Transportation', amount: trAmt, period: transLabel, zone: trZone.label });
+  }
+  const varTotal = varItems.reduce((s, i) => s + i.amount, 0);
+  const grandTotal = baseTotal + varTotal;
+
+  // Class header format
+  let classHeaderLabel = 'Class:';
+  let classHeaderDisplay = bdata.className || '';
+  if (lv === 'lp') { classHeaderLabel = 'L. P BASIC:'; }
+  else if (lv === 'up') { classHeaderLabel = 'U. P BASIC:'; }
+  else if (lv === 'jhs') { classHeaderLabel = 'BASIC:'; }
+
+  return {
+    name: bdata.name || '',
+    className: bdata.className || '',
+    classHeaderLabel,
+    classHeaderDisplay,
+    term, lv,
+    trId: bdata.transport || 'none',
+    items, baseTotal,
+    varItems, varTotal, grandTotal,
+    arrears: lvFees.hasArrears ? (parseFloat(bdata.arrears) || 0) : null,
+    hasArrears: lvFees.hasArrears
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BILL HTML RENDERER (shared for preview + print)
+// ═══════════════════════════════════════════════════════════════
+function billHTML(bill, isPrint) {
+  if (!bill) return '<div style="padding:20px;color:#888;text-align:center">Select a class level to preview the bill</div>';
+
+  const tdC = isPrint ? 'ptbl' : 'btable';
+  const hdrC = isPrint ? 'phdr' : 'bsh';
+  const logoC = isPrint ? 'plogo' : 'blogo';
+  const crestC = isPrint ? 'pcrest' : 'bcrest';
+  const nameRowC = isPrint ? 'pstrow' : 'bsr';
+  const nameLbC = isPrint ? 'pfl' : 'bfl';
+  const nameValC = isPrint ? 'pfv' : 'bfv';
+  const titleC = isPrint ? 'ptitle' : 'btitle';
+  const divC = isPrint ? 'pdiv' : '';
+  const ciC = isPrint ? 'ptci' : 'ci';
+  const ccC = isPrint ? 'ptcc' : 'cc';
+  const caC = isPrint ? 'ptca' : 'ca';
+  const cpC = isPrint ? 'ptcp' : 'cp';
+  const trC = isPrint ? 'ptbtr' : 'btr';
+  const erC = isPrint ? 'ptber' : 'ber';
+  const arC = isPrint ? 'ptbar' : 'bar';
+
+  const logoHTML = S.school.logo
+    ? `<img class="${logoC}" src="${S.school.logo}" alt="logo">`
+    : `<div class="${crestC}">${(S.school.name||'SA').split(' ').filter(w=>w).map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div>`;
+
+  let rows = '';
+  for (const it of bill.items) {
+    rows += `<tr><td class="${ciC}">• ${escHTML(it.label)}</td><td class="${ccC}">GH¢</td><td class="${caC}">${fmt(it.amount)}</td><td class="${cpC}">${it.period}</td></tr>`;
+  }
+  rows += `<tr class="${erC}"><td colspan="4"></td></tr>`;
+  rows += `<tr class="${trC}"><td><strong>TOTAL</strong></td><td class="${ccC}"><strong>GH¢</strong></td><td class="${caC}"><strong>${fmt(bill.baseTotal)}</strong></td><td></td></tr>`;
+  for (const vit of bill.varItems) {
+    rows += `<tr><td class="${ciC}">• ${escHTML(vit.label)}</td><td class="${ccC}">GH¢</td><td class="${caC}">${fmt(vit.amount)}</td><td class="${cpC}">${vit.period||''}</td></tr>`;
+  }
+  rows += `<tr class="${trC}"><td><strong>TOTAL</strong></td><td class="${ccC}"><strong>GH¢</strong></td><td class="${caC}"><strong>${fmt(bill.grandTotal)}</strong></td><td></td></tr>`;
+  if (bill.hasArrears) {
+    const arVal = bill.arrears > 0 ? fmt(bill.arrears) : '';
+    rows += `<tr class="${arC}"><td colspan="2" class="${ciC}"><strong>ARREARS</strong><span style="color:#888">_________________________</span></td><td class="${ccC}">GH¢</td><td class="${caC}" style="font-weight:500">${arVal}</td></tr>`;
+  }
+
+  const nameVal = bill.name || '<span style="color:transparent">__</span>';
+  const classVal = bill.classHeaderDisplay || '<span style="color:transparent">__</span>';
+
+  const bank = S.bank || {};
+  const reopening = (S.academic||{}).reopening || '';
+  const address = (S.school||{}).address || '';
+
+  // Sizing tokens
+  const fs  = isPrint ? '8.5pt' : '11.5px';
+  const fsS = isPrint ? '7.5pt' : '10.5px';
+  const gap = isPrint ? '3mm'   : '10px';
+  const colW = isPrint ? '38mm' : '130px'; // width of left and right columns
+
+  // Left column: address (bold)
+  let addrBlock = '';
+  if (address || S.school.subtitle) {
+    if (S.school.subtitle) addrBlock += `<div style="font-weight:700;font-size:${fs}">${escHTML(S.school.subtitle)}</div>`;
+    if (address) addrBlock += `<div style="font-weight:700;font-size:${fsS};margin-top:${isPrint?'0.5mm':'2px'}">${escHTML(address)}</div>`;
+  }
+
+  // Right column: bank info (wrapped, right-aligned)
+  let bankBlock = '';
+  if (bank.name || bank.account || bank.accountName) {
+    bankBlock += `<div style="font-weight:700;font-size:${fsS};text-transform:uppercase;letter-spacing:.04em;margin-bottom:${isPrint?'0.6mm':'2px'}">Payment Details</div>`;
+    if (bank.name)        bankBlock += `<div style="font-size:${fsS};word-break:break-word"><strong>Bank:</strong> ${escHTML(bank.name)}${bank.branch?'<br>'+escHTML(bank.branch):''}</div>`;
+    if (bank.accountName) bankBlock += `<div style="font-size:${fsS};word-break:break-word"><strong>Acct. Name:</strong> ${escHTML(bank.accountName)}</div>`;
+    if (bank.account)     bankBlock += `<div style="font-size:${fsS}"><strong>Acct. No.:</strong> ${escHTML(bank.account)}</div>`;
+  }
+
+  // Letterhead header: address(left) | logo(centre) | bank(right)
+  const logoColW = isPrint ? '22mm' : '70px';
+  const letterhead = `
+    <div style="display:grid;grid-template-columns:${colW} 1fr ${colW};align-items:center;gap:${gap};border-bottom:2px solid #1B2D5B;padding-bottom:${isPrint?'2mm':'8px'};margin-bottom:${isPrint?'2mm':'8px'}">
+      <div style="font-family:${isPrint?'inherit':'DM Sans,sans-serif'};line-height:1.45">
+        <div style="font-family:'Playfair Display',serif;font-size:${isPrint?'10pt':'13px'};font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#1B2D5B;margin-bottom:${isPrint?'0.5mm':'2px'}">${escHTML(S.school.name||'')}</div>
+        ${addrBlock}
+      </div>
+      <div style="text-align:center;display:flex;align-items:center;justify-content:center">
+        ${logoHTML}
+      </div>
+      <div style="text-align:right;font-family:${isPrint?'inherit':'DM Sans,sans-serif'};line-height:1.5;max-width:${colW};overflow-wrap:break-word;word-break:break-word">
+        ${bankBlock}
+      </div>
+    </div>`;
+
+  // Reopening footer — slightly larger than before
+  const reopFs = isPrint ? '9pt' : '12px';
+  const footerHTML = reopening
+    ? `<div style="margin-top:${isPrint?'1.5mm':'7px'};border-top:${isPrint?'.5pt':'1px'} solid #ccc;padding-top:${isPrint?'1mm':'5px'};font-size:${reopFs};text-align:center;font-style:italic">School Reopens: <strong>${escHTML(reopening)}</strong></div>`
+    : '';
+
+  // Transport zone label for full-sheet identification
+  const trZone = S.transport.find(z=>z.id === bill.trId);
+  const trLabel = bill.trId === 'none' ? 'Day Student' : (trZone ? trZone.label : '');
+
+  return `
+    ${letterhead}
+    <div class="${nameRowC}">
+      <span class="${nameLbC}">NAME</span>
+      <span class="${nameValC}">${escHTML(bill.name) || '&nbsp;'}</span>
+      <span class="${nameLbC}" style="margin-left:6px">${escHTML(bill.classHeaderLabel)}</span>
+      <span class="${nameValC}" style="border-bottom:none">${escHTML(bill.classHeaderDisplay)}</span>
+    </div>
+    ${trLabel ? `<div style="font-size:${isPrint?'8pt':'11px'};color:#555;font-family:${isPrint?'inherit':'DM Sans,sans-serif'};margin-bottom:${isPrint?'1mm':'4px'};font-style:italic">Transport: ${escHTML(trLabel)}</div>` : ''}
+    <div class="${isPrint?'':'bt'}"><div class="${titleC}">Child's Bill</div></div>
+    <table class="${tdC}">${rows}</table>
+    ${footerHTML}
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PREVIEW
+// ═══════════════════════════════════════════════════════════════
+function getBillData(n) {
+  const lv = g(`b${n}lv`).value;
+  const cl = g(`b${n}cl`).value;
+  const tr = g(`b${n}tr`).value;
+  const ar = g(`b${n}arv`) ? parseFloat(g(`b${n}arv`).value)||0 : 0;
+  const tm = g(`b${n}tm`).value;
+  return { level:lv, className:cl, transport:tr, arrears:ar, term:tm||null, name:g(`b${n}n`).value };
+}
+
+function updatePreview() {
+  const bd = getBillData(1);
+  const bill = calcBill(bd);
+  g('billPrev').innerHTML = bill ? billHTML(bill, false) : '<div style="padding:20px;text-align:center;color:#aaa">Fill in the form to see the bill preview</div>';
+  g('pmt').textContent = printMode === 'dup' ? 'Duplicate Mode (same bill ×2)' : 'Two Different Bills';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PRINT PREVIEW
+// ═══════════════════════════════════════════════════════════════
+function openPP() {
+  renderPrint();
+  g('ppo').classList.add('vis');
+}
+function closePP() { g('ppo').classList.remove('vis'); }
+function doPrint() { window.print(); }
+
+function renderPrint() {
+  const bd1 = getBillData(1);
+  const bd2 = printMode === 'dup' ? getBillData(1) : getBillData(2);
+  const bill1 = calcBill(bd1);
+  const bill2 = calcBill(bd2);
+
+  const slot = (bill) => `
+    <div class="pslot">
+      ${bill ? billHTML(bill, true) : '<div style="padding:10mm;text-align:center;color:#aaa">No data</div>'}
+    </div>`;
+
+  g('printArea').innerHTML = `
+    <div class="ppage">
+      ${slot(bill1)}
+      <div class="pcut"></div>
+      ${slot(bill2)}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DROPDOWNS
+// ═══════════════════════════════════════════════════════════════
+function populateClass(n) {
+  const lv = g(`b${n}lv`).value;
+  const classes = (S.fees[lv]||{}).classes || [];
+  const sel = g(`b${n}cl`);
+  sel.innerHTML = classes.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function populateTrans(n) {
+  const sel = g(`b${n}tr`);
+  sel.innerHTML = S.transport.map(t=>`<option value="${t.id}">${t.label}</option>`).join('');
+}
+
+function onLvlChange(n) {
+  populateClass(n);
+  const lv = g(`b${n}lv`).value;
+  const hasAr = (S.fees[lv]||{}).hasArrears;
+  g(`b${n}ar`).style.display = hasAr ? '' : 'none';
+  updatePreview();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PRINT MODE
+// ═══════════════════════════════════════════════════════════════
+let activeBillTab = 1;
+
+function switchBillTab(n) {
+  activeBillTab = n;
+  [1,2].forEach(i => {
+    g('btab'+i).classList.toggle('active', i===n);
+    g('bp'+i).classList.toggle('active', i===n);
+  });
+  updatePreview();
+}
+
+function setMode(m) {
+  printMode = m;
+  g('mb-dup').className = 'tgb' + (m==='dup'?' active':'');
+  g('mb-diff').className = 'tgb' + (m==='diff'?' active':'');
+  // Show/hide Bill 2 tab
+  const tab2 = g('btab2');
+  if (tab2) tab2.style.display = m==='diff' ? '' : 'none';
+  // If switching back to dup, return to bill 1 tab
+  if (m==='dup' && activeBillTab===2) switchBillTab(1);
+  g('modeHint').textContent = m==='dup'
+    ? 'Same bill printed twice on one A4 — one for school, one for parent'
+    : 'Two different students — fill in each tab then print';
+  updatePreview();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS TAB
+// ═══════════════════════════════════════════════════════════════
+function renderSettingsUI() {
+  // Populate school fields
+  g('s-sn').value = S.school.name || '';
+  g('s-ss').value = S.school.subtitle || '';
+  g('s-sa').value = S.school.address || '';
+  g('s-ay').value = S.academic.year || '';
+  g('s-ct').value = S.academic.term || '3';
+  g('s-rd').value = S.academic.reopening || '';
+
+  // Bank fields
+  const bank = S.bank || {};
+  g('s-bn').value = bank.name || '';
+  g('s-bb').value = bank.branch || '';
+  g('s-ban').value = bank.accountName || '';
+  g('s-bac').value = bank.account || '';
+
+  // Logo preview
+  if (S.school.logo) {
+    g('lprev').innerHTML = `<img src="${S.school.logo}" style="max-height:55px;max-width:110px;display:block;margin:0 auto">`;
+    g('rmlogo').style.display = '';
+  }
+
+  // Level tabs
+  const levels = Object.keys(S.fees);
+  g('ltabs-container').innerHTML = levels.map(lv =>
+    `<button class="ltb${lv===activeLevelTab?' active':''}" onclick="showLvFees('${lv}',this)">${S.fees[lv].label}</button>`
+  ).join('');
+  renderFeeTable(activeLevelTab);
+  renderTransTable();
+}
+
+function showLvFees(lv, btn) {
+  activeLevelTab = lv;
+  document.querySelectorAll('.ltb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeeTable(lv);
+}
+
+function termBadge(terms) {
+  if (terms==='all') return '<span class="tbadge ball">All Terms</span>';
+  if (terms==='1') return '<span class="tbadge bt1">Term 1 Only</span>';
+  if (terms==='2') return '<span class="tbadge bt2">Term 2 Only</span>';
+  if (terms==='3') return '<span class="tbadge bt3">Term 3 Only</span>';
+  return terms;
+}
+
+function renderFeeTable(lv) {
+  const lvF = S.fees[lv];
+  if (!lvF) return;
+
+  let rows = lvF.items.map((it,i) => `
+    <tr>
+      <td>${it.label}</td>
+      <td><input class="enum" type="number" min="0" step="0.01" value="${it.amount}" onchange="updateFeeItem('${lv}',${i},this.value)" title="Click to edit"></td>
+      <td>${it.period||'—'}</td>
+      <td>${termBadge(it.terms)}</td>
+    </tr>`).join('');
+
+  // Feeding rows
+  ['1','2','3'].forEach(t => {
+    const amt = (lvF.feeding||{})[t] || 0;
+    rows += `<tr style="background:#fafaf7">
+      <td style="color:#666">Feeding — Term ${t}</td>
+      <td><input class="enum" type="number" min="0" step="0.01" value="${amt}" onchange="updateFeeding('${lv}','${t}',this.value)"></td>
+      <td>Per Term</td>
+      <td>${termBadge(t)}</td>
+    </tr>`;
+  });
+
+  g('feeContainer').innerHTML = `
+    <table class="ftable">
+      <thead><tr><th>Fee Item</th><th style="text-align:right">Amount (GH¢)</th><th>Period</th><th>Applies</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderTransTable() {
+  const levels = ['nursery','kg','lp','up','jhs'];
+  const lvLabels = {nursery:'Nursery',kg:'KG',lp:'LP',up:'UP',jhs:'JHS'};
+  let hdr = `<tr><th>Zone</th>${levels.map(l=>`<th>${lvLabels[l]}</th>`).join('')}</tr>`;
+  let rows = S.transport.map((z,zi) => {
+    if (z.id === 'none') return '';
+    return `<tr>
+      <td>${z.label}</td>
+      ${levels.map(lv => `<td><input class="tenum" type="number" min="0" step="1" value="${(z.fees||{})[lv]||0}" onchange="updateTrans(${zi},'${lv}',this.value)"></td>`).join('')}
+    </tr>`;
+  }).join('');
+
+  g('transContainer').innerHTML = `<div class="ovx"><table class="ttable"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>
+  <div class="hint" style="margin-top:8px">Day Student (No Transport) is always 0 — not shown. Click any amount to edit.</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS CHANGE HANDLERS
+// ═══════════════════════════════════════════════════════════════
+function onSC() {
+  S.school.name = g('s-sn').value;
+  S.school.subtitle = g('s-ss').value;
+  S.school.address = g('s-sa').value;
+  S.academic.year = g('s-ay').value;
+  S.academic.term = g('s-ct').value;
+  S.academic.reopening = g('s-rd').value;
+  saveS(); updateHeader(); updatePreview();
+}
+
+function onBC() {
+  if (!S.bank) S.bank = {};
+  S.bank.name = g('s-bn').value;
+  S.bank.branch = g('s-bb').value;
+  S.bank.accountName = g('s-ban').value;
+  S.bank.account = g('s-bac').value;
+  saveS(); updatePreview();
+}
+
+function updateFeeItem(lv, idx, val) {
+  S.fees[lv].items[idx].amount = parseFloat(val)||0;
+  saveS(); updatePreview();
+}
+function updateFeeding(lv, term, val) {
+  if (!S.fees[lv].feeding) S.fees[lv].feeding = {};
+  S.fees[lv].feeding[term] = parseFloat(val)||0;
+  saveS(); updatePreview();
+}
+function updateTrans(zi, lv, val) {
+  S.transport[zi].fees[lv] = parseFloat(val)||0;
+  saveS(); updatePreview();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGO
+// ═══════════════════════════════════════════════════════════════
+function handleLogo(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 1.5*1024*1024) { toast('err','⚠ Image too large. Please use an image under 1.5MB.'); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    S.school.logo = ev.target.result;
+    saveS();
+    g('lprev').innerHTML = `<img src="${S.school.logo}" style="max-height:55px;max-width:110px;display:block;margin:0 auto">`;
+    g('rmlogo').style.display = '';
+    updatePreview();
+    toast('ok','✓ Logo uploaded!');
+  };
+  r.readAsDataURL(f);
+}
+function removeLogo() {
+  S.school.logo = null; saveS();
+  g('lprev').innerHTML = `<div style="font-size:28px;margin-bottom:5px">🖼</div><div class="hint">Click to upload logo</div><div class="hint">PNG / JPG</div>`;
+  g('rmlogo').style.display = 'none';
+  updatePreview(); toast('ok','Logo removed');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HEADER UPDATE
+// ═══════════════════════════════════════════════════════════════
+function updateHeader() {
+  const name = S.school.name || 'St. Anne Catholic School';
+  g('hSchool').textContent = name;
+  const initials = name.split(' ').filter(w=>w).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  g('lm').textContent = initials;
+  const t = S.academic.term || '3';
+  const yr = S.academic.year || '';
+  const termNames = {1:'1st',2:'2nd',3:'3rd'};
+  g('termText').textContent = `${termNames[t]||t} Term · ${yr}`;
+  const dotEl = g('termDot');
+  dotEl.className = 'td ' + (t==='1'?'t1':t==='2'?'t2':'t3');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// IMPORT / EXPORT
+// ═══════════════════════════════════════════════════════════════
+function exportS() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `StAnne_Settings_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('ok','✓ Settings exported as JSON');
+}
+
+function importS(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      S = deepMerge(JSON.parse(JSON.stringify(DEFS)), parsed);
+      saveS(); updateHeader(); renderSettingsUI(); updatePreview();
+      populateTrans(1); populateTrans(2);
+      toast('ok','✓ Settings imported successfully!');
+    } catch(err) { toast('err','⚠ Invalid settings file. Please check the JSON.'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+}
+
+function dlPortable() {
+  const b64 = btoa(JSON.stringify(S));
+  let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  html = html.replace(
+    /\/\* BILL_GEN_EMBED_START \*\/[\s\S]*?\/\* BILL_GEN_EMBED_END \*\//,
+    `/* BILL_GEN_EMBED_START */"${b64}"/* BILL_GEN_EMBED_END */`
+  );
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `StAnne_BillGenerator_${new Date().toISOString().slice(0,10)}.html`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('ok','✓ Portable app downloaded with settings embedded!');
+}
+
+function resetDef() {
+  if (!confirm('Reset ALL fee values and school info to the original St. Anne 2025-2026 defaults?\n\nThis cannot be undone.')) return;
+  S = JSON.parse(JSON.stringify(DEFS));
+  saveS(); updateHeader(); renderSettingsUI(); updatePreview();
+  toast('ok','✓ Reset to defaults');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUB-MODE (Individual / Full Sheet)
+// ═══════════════════════════════════════════════════════════════
+let fsTermOverride = null;
+let fsLevels = {nursery:true,kg:true,lp:true,up:true,jhs:true};
+
+function setSubMode(mode, btn) {
+  document.querySelectorAll('.smbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const ind = g('gen-ind'), full = g('gen-full');
+  ind.style.display  = mode === 'ind'  ? '' : 'none';
+  full.style.display = mode === 'full' ? '' : 'none';
+  if (mode === 'full') renderFSPanel();
+}
+
+function renderFSPanel() {
+  // Current term label
+  const termNames = {'1':'1st','2':'2nd','3':'3rd'};
+  const curTerm = g('fs-cur-label');
+  if (curTerm) curTerm.textContent = termNames[S.academic.term] || S.academic.term;
+
+  // Level checkboxes
+  const lvCon = g('fs-levels-container');
+  if (!lvCon) return;
+  const lvLabels = {nursery:'Nursery',kg:'Kindergarten',lp:'Lower Primary',up:'Upper Primary',jhs:'JHS'};
+  lvCon.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">` +
+    Object.keys(S.fees).map(lv => {
+      const classes = (S.fees[lv]||{}).classes||[];
+      const checked = fsLevels[lv];
+      return `<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:10px;border:1px solid var(--bdr);border-radius:6px;background:${checked?'#eff2ff':'#fff'}">
+        <input type="checkbox" ${checked?'checked':''} onchange="toggleFSLevel('${lv}',this)" style="margin-top:2px;accent-color:var(--navy)">
+        <div>
+          <div style="font-weight:600;font-size:13px">${lvLabels[lv]}</div>
+          <div class="hint">${classes.join(', ')}</div>
+        </div>
+      </label>`;
+    }).join('') + `</div>`;
+
+  updateFSCount();
+}
+
+function toggleFSLevel(lv, el) {
+  fsLevels[lv] = el.checked;
+  el.closest('label').style.background = el.checked ? '#eff2ff' : '#fff';
+  updateFSCount();
+}
+
+function setFSTerm(t, btn) {
+  fsTermOverride = t;
+  document.querySelectorAll('.fs-tbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateFSCount();
+}
+
+function updateFSCount() {
+  const el = g('fs-count'); if (!el) return;
+  const zones = S.transport.filter(z=>z.id!=='none');
+  const perClass = zones.length + 1; // each transport zone + 1 day student
+  let totalClasses = 0;
+  for (const [lv, lvFees] of Object.entries(S.fees)) {
+    if (!fsLevels[lv]) continue;
+    totalClasses += (lvFees.classes||[]).length;
+  }
+  const totalBills = totalClasses * perClass;
+  const pages = Math.ceil(totalBills / 2);
+  const term = fsTermOverride || S.academic.term;
+  const termNames = {'1':'1st','2':'2nd','3':'3rd'};
+  el.textContent = `${totalBills} bills across ${pages} A4 pages (${termNames[term]||term} Term)`;
+}
+
+function generateFullSheet() {
+  const term = fsTermOverride || S.academic.term;
+  const zonesWithTrans = S.transport.filter(z=>z.id!=='none');
+  const noTrans = S.transport.find(z=>z.id==='none');
+  const allZones = [...zonesWithTrans, ...(noTrans?[noTrans]:[])];
+  const allBills = [];
+
+  for (const lv of Object.keys(S.fees)) {
+    if (!fsLevels[lv]) continue;
+    const classes = (S.fees[lv]||{}).classes||[];
+    for (const cls of classes) {
+      for (const zone of allZones) {
+        const bdata = { level:lv, className:cls, transport:zone.id, arrears:0, term:term, name:'' };
+        const bill = calcBill(bdata);
+        if (bill) allBills.push(bill);
+      }
+    }
+  }
+
+  if (!allBills.length) { toast('err','No bills to generate — select at least one level'); return; }
+
+  let pages = '';
+  for (let i = 0; i < allBills.length; i += 2) {
+    const b1 = allBills[i];
+    const b2 = allBills[i+1] || null;
+    pages += `<div class="ppage">
+      <div class="pslot">${billHTML(b1,true)}</div>
+      ${b2?`<div class="pcut"></div><div class="pslot">${billHTML(b2,true)}</div>`:''}
+    </div>`;
+  }
+  g('printArea').innerHTML = pages;
+  g('ppo').classList.add('vis');
+  toast('ok',`✓ Generated ${allBills.length} bills — ${Math.ceil(allBills.length/2)} pages`);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITY ACTIONS
+// ═══════════════════════════════════════════════════════════════
+function clearForm() {
+  ['b1n','b1arv','b2n','b2arv'].forEach(id=>{ const el=g(id); if(el) el.value=''; });
+  ['b1lv','b2lv'].forEach(id=>{ const el=g(id); if(el){el.selectedIndex=0;} });
+  onLvlChange(1); onLvlChange(2);
+  updatePreview();
+}
+
+function copyBillTxt() {
+  const bd = getBillData(1);
+  const bill = calcBill(bd);
+  if (!bill) { toast('err','Nothing to copy — fill in the form first'); return; }
+  let txt = `${S.school.name}\n${S.school.subtitle||''}\n\n`;
+  txt += `NAME: ${bill.name}    ${bill.classHeaderLabel} ${bill.classHeaderDisplay}\n\n`;
+  txt += `Child's Bill\n${'─'.repeat(40)}\n`;
+  for (const it of bill.items) txt += `• ${it.label.padEnd(25)} GH¢ ${fmt(it.amount).padStart(8)}   ${it.period}\n`;
+  txt += `${'─'.repeat(40)}\nTOTAL                       GH¢ ${fmt(bill.baseTotal).padStart(8)}\n${'─'.repeat(40)}\n`;
+  for (const vit of bill.varItems) txt += `• ${vit.label.padEnd(25)} GH¢ ${fmt(vit.amount).padStart(8)}   ${vit.period||''}\n`;
+  txt += `${'─'.repeat(40)}\nTOTAL                       GH¢ ${fmt(bill.grandTotal).padStart(8)}\n`;
+  if (bill.hasArrears) txt += `ARREARS: GH¢ ${bill.arrears>0?fmt(bill.arrears):''}\n`;
+  navigator.clipboard.writeText(txt).then(()=>toast('ok','✓ Bill text copied to clipboard')).catch(()=>toast('err','Copy failed — try selecting and copying manually'));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WIZARD
+// ═══════════════════════════════════════════════════════════════
+const WIZARD_STEPS = [
+  {
+    title:'Welcome!',
+    sub:'Let\'s set up your St. Anne bill generator in a few quick steps.',
+    render: () => `
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:48px;margin-bottom:12px">🏫</div>
+        <p style="font-size:14px;color:var(--tmid);line-height:1.7">This tool generates <strong>St. Anne Catholic School</strong> term bills with accurate fees, auto-calculated totals, and a print-ready A4 layout — two bills per sheet.</p>
+        <div style="margin-top:16px;background:var(--cream-d);border-radius:8px;padding:12px;text-align:left;font-size:12.5px;color:var(--tmid)">
+          <strong>What we'll set up:</strong><br>
+          ① School name, subtitle &amp; logo<br>
+          ② School address &amp; reopening date<br>
+          ③ Bank payment details<br>
+          ④ Current term
+        </div>
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="closeWizard()">Skip Setup</button><button class="btn btn-p btn-sm" onclick="wNext()">Get Started →</button>`
+  },
+  {
+    title:'School Info',
+    sub:'This appears in the bill header on every printed bill.',
+    render: () => `
+      <div class="fr"><label>School Name</label><input type="text" id="w-sn" value="${escHTML(S.school.name||'')}" placeholder="e.g. St. Anne Catholic School"></div>
+      <div class="fr"><label>Subtitle / Location Line</label><input type="text" id="w-ss" value="${escHTML(S.school.subtitle||'')}" placeholder="e.g. Nkontrodo, Elmina"></div>
+      <div class="fr">
+        <label>School Logo (optional)</label>
+        <div class="lupa" onclick="document.getElementById('wlfi').click()" id="wlupa">
+          <input type="file" id="wlfi" accept="image/*" style="display:none" onchange="handleWLogo(event)">
+          <div id="wlprev">${S.school.logo ? `<img src="${S.school.logo}" style="max-height:50px;max-width:100px;display:block;margin:0 auto">` : '<div style="font-size:24px">🖼</div><div class="hint">Click to upload logo (PNG/JPG)</div>'}</div>
+        </div>
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="wPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="wSaveInfo()">Next →</button>`
+  },
+  {
+    title:'Address & Reopening Date',
+    sub:'These print on the bill — address bold next to the logo, reopening date at the bottom.',
+    render: () => `
+      <div class="fr"><label>School Address</label><input type="text" id="w-sa" value="${escHTML(S.school.address||'')}" placeholder="e.g. P.O. Box 58, Elmina, Central Region"></div>
+      <div class="fr"><label>School Reopening Date</label><input type="text" id="w-rd" value="${escHTML(S.academic.reopening||'')}" placeholder="e.g. Monday, 7th September 2026"></div>
+      <div style="background:var(--cream-d);border-radius:8px;padding:11px;font-size:12px;color:var(--tmid);line-height:1.6">
+        The address appears in <strong>bold</strong> in the bill header alongside the school name.<br>
+        The reopening date prints as a footer line at the bottom of each bill.
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="wPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="wSaveAddress()">Next →</button>`
+  },
+  {
+    title:'Bank Payment Details',
+    sub:'Parents will see these on the bill when paying fees.',
+    render: () => `
+      <div class="fr"><label>Bank Name</label><input type="text" id="w-bn" value="${escHTML((S.bank||{}).name||'')}" placeholder="e.g. GCB Bank Ltd"></div>
+      <div class="fr"><label>Branch</label><input type="text" id="w-bb" value="${escHTML((S.bank||{}).branch||'')}" placeholder="e.g. Elmina Branch"></div>
+      <div class="fr"><label>Account Name</label><input type="text" id="w-ban" value="${escHTML((S.bank||{}).accountName||'')}" placeholder="e.g. St. Anne Catholic School"></div>
+      <div class="fr"><label>Account Number</label><input type="text" id="w-bac" value="${escHTML((S.bank||{}).account||'')}" placeholder="e.g. 1234567890"></div>
+      <div class="hint">Leave blank to hide payment details from bills.</div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="wPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="wSaveBank()">Next →</button>`
+  },
+  {
+    title:'Term Setup',
+    sub:'Which term are bills for? This sets the correct fee items and feeding rates.',
+    render: () => `
+      <div class="fr"><label>Academic Year</label><input type="text" id="w-ay" value="${escHTML(S.academic.year||'')}" placeholder="e.g. 2025-2026"></div>
+      <div class="fr">
+        <label>Current Term</label>
+        <div class="tg" style="margin-top:4px">
+          ${['1','2','3'].map(t=>`<button class="tgb${S.academic.term===t?' active':''}" onclick="wSetTerm('${t}',this)">${['1st','2nd','3rd'][t-1]} Term</button>`).join('')}
+        </div>
+      </div>
+      <div style="background:var(--cream-d);border-radius:8px;padding:12px;font-size:12px;color:var(--tmid);line-height:1.6">
+        <strong>Term differences:</strong><br>
+        • <strong>1st Term:</strong> includes Books fee<br>
+        • <strong>2nd Term:</strong> includes PTA / Building Fund &amp; Sports<br>
+        • <strong>3rd Term:</strong> base fees only (tuition, maintenance, stationary, exams)
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="wPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="wSaveTerm()">Next →</button>`
+  },
+  {
+    title:'All Set!',
+    sub:'Your bill generator is configured and ready to use.',
+    render: () => `
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:48px;margin-bottom:12px">✅</div>
+        <p style="font-size:14px;color:var(--tmid);line-height:1.7">
+          <strong>${escHTML(S.school.name)}</strong><br>
+          ${escHTML(S.school.subtitle||'')}${S.school.address?'<br>'+escHTML(S.school.address):''}<br>
+          ${['1st','2nd','3rd'][parseInt(S.academic.term)-1]||''} Term · ${escHTML(S.academic.year||'')}
+          ${S.academic.reopening ? '<br><span style="font-size:12px">Reopens: '+escHTML(S.academic.reopening)+'</span>' : ''}
+        </p>
+        <p style="margin-top:12px;font-size:13px;color:var(--tlt)">
+          Adjust any fee amount in the <strong>Settings &amp; Fees</strong> tab at any time.
+          Use <strong>Download Portable App</strong> to move this setup to another computer.
+        </p>
+      </div>`,
+    actions: () => `<button class="btn btn-p btn-sm" onclick="closeWizard()">Start Generating Bills →</button>`
+  }
+];
+
+let wTerm = S ? S.academic.term : '3';
+
+function openWizard() {
+  wizStep = 1; renderWiz();
+  g('wo').classList.add('vis');
+}
+function closeWizard() { g('wo').classList.remove('vis'); }
+function wNext() { wizStep = Math.min(wizStep+1, WIZARD_STEPS.length); renderWiz(); }
+function wPrev() { wizStep = Math.max(wizStep-1, 1); renderWiz(); }
+
+function renderWiz() {
+  const step = WIZARD_STEPS[wizStep-1];
+  const dots = g('wsi');
+  dots.innerHTML = WIZARD_STEPS.map((_,i) =>
+    `<div class="wsd${i+1<wizStep?' done':i+1===wizStep?' active':''}"></div>`
+  ).join('');
+  g('wstitle').textContent = step.title;
+  g('wssub').textContent = step.sub;
+  g('wb').innerHTML = step.render();
+  g('wa').innerHTML = step.actions();
+}
+
+function wSetTerm(t, btn) {
+  wTerm = t;
+  document.querySelectorAll('#wb .tgb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function handleWLogo(e) {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 1.5*1024*1024) { toast('err','Image too large'); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    S.school.logo = ev.target.result;
+    const wp = g('wlprev');
+    if (wp) wp.innerHTML = `<img src="${S.school.logo}" style="max-height:50px;max-width:100px;display:block;margin:0 auto">`;
+    // Also update settings logo preview
+    if (g('lprev')) { g('lprev').innerHTML = `<img src="${S.school.logo}" style="max-height:55px;max-width:110px;display:block;margin:0 auto">`; }
+    if (g('rmlogo')) g('rmlogo').style.display = '';
+    saveS(); updatePreview();
+  };
+  r.readAsDataURL(f);
+}
+
+function wSaveInfo() {
+  const sn = g('w-sn'), ss = g('w-ss');
+  if (sn) S.school.name = sn.value || S.school.name;
+  if (ss) S.school.subtitle = ss.value || S.school.subtitle;
+  saveS(); updateHeader();
+  wNext();
+}
+
+function wSaveAddress() {
+  const sa = g('w-sa'), rd = g('w-rd');
+  if (sa) S.school.address = sa.value;
+  if (rd) S.academic.reopening = rd.value;
+  if (g('s-sa')) g('s-sa').value = S.school.address;
+  if (g('s-rd')) g('s-rd').value = S.academic.reopening;
+  saveS(); updatePreview();
+  wNext();
+}
+
+function wSaveBank() {
+  if (!S.bank) S.bank = {};
+  const bn = g('w-bn'), bb = g('w-bb'), ban = g('w-ban'), bac = g('w-bac');
+  if (bn)  S.bank.name = bn.value;
+  if (bb)  S.bank.branch = bb.value;
+  if (ban) S.bank.accountName = ban.value;
+  if (bac) S.bank.account = bac.value;
+  if (g('s-bn'))  g('s-bn').value  = S.bank.name || '';
+  if (g('s-bb'))  g('s-bb').value  = S.bank.branch || '';
+  if (g('s-ban')) g('s-ban').value = S.bank.accountName || '';
+  if (g('s-bac')) g('s-bac').value = S.bank.account || '';
+  saveS(); updatePreview();
+  wNext();
+}
+
+function wSaveTerm() {
+  const ay = g('w-ay');
+  if (ay) S.academic.year = ay.value || S.academic.year;
+  S.academic.term = wTerm || S.academic.term;
+  if (g('s-ct')) g('s-ct').value = S.academic.term;
+  if (g('s-ay')) g('s-ay').value = S.academic.year;
+  saveS(); updateHeader();
+  wNext();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  g(`tab-${id}`).classList.add('active');
+  btn.classList.add('active');
+  if (id==='set') renderSettingsUI();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+function g(id) { return document.getElementById(id); }
+function fmt(n) { return (parseFloat(n)||0).toFixed(2); }
+function escHTML(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function toast(type, msg) {
+  const div = document.createElement('div');
+  div.className = 'toast ' + type;
+  div.textContent = msg;
+  g('tc').appendChild(div);
+  setTimeout(()=>{ div.style.opacity='0'; div.style.transition='opacity .3s'; setTimeout(()=>div.remove(),300); }, 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PURGE
+// ═══════════════════════════════════════════════════════════════
+function purgeAll() {
+  if (!confirm('PURGE ALL DATA?\n\nThis will permanently erase all school info, fees, bank details, and settings.\n\nThe app will be left completely blank and ready for a new school.\n\nThis cannot be undone.')) return;
+  localStorage.removeItem('saSchoolBillSettings');
+  S = makeBlankState();
+  saveS();
+  updateHeader();
+  renderSettingsUI();
+  updatePreview();
+  [1,2].forEach(n => { populateClass(n); populateTrans(n); });
+  toast('ok', '✓ All data purged. App is now blank.');
+  setTimeout(openAdminWiz, 700);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN SETUP WIZARD
+// ═══════════════════════════════════════════════════════════════
+let awStep = 1;
+// Transport scratch: editable copy during wizard
+let awTrans = [];
+
+const ADMIN_STEPS = [
+  {
+    title: 'Admin Setup',
+    sub: 'Set up this bill generator for your school from scratch.',
+    render: () => `
+      <div style="text-align:center;padding:6px 0 10px">
+        <div style="font-size:44px;margin-bottom:10px">🏫</div>
+        <p style="font-size:13.5px;color:var(--tmid);line-height:1.7">
+          This wizard will walk you through entering all the data this app needs — school info, fee amounts, transport zones, and bank details.
+        </p>
+        <div style="margin-top:14px;background:var(--cream-d);border-radius:8px;padding:12px;text-align:left;font-size:12.5px;color:var(--tmid);line-height:1.75">
+          <strong>Steps:</strong><br>
+          ① School name, subtitle &amp; address<br>
+          ② Academic year, term &amp; reopening date<br>
+          ③ Bank payment details<br>
+          ④ Transport zones &amp; fees<br>
+          ⑤ Fee amounts per class level<br>
+          ⑥ Done
+        </div>
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="closeAdminWiz()">Skip for Now</button><button class="btn btn-p btn-sm" onclick="awNext()">Begin Setup →</button>`
+  },
+  {
+    title: 'School Info',
+    sub: 'These appear in the header of every printed bill.',
+    render: () => `
+      <div class="fr"><label>School Name</label><input type="text" id="aw-sn" value="${escHTML(S.school.name||'')}" placeholder="e.g. St. Mary's Catholic School"></div>
+      <div class="fr"><label>Subtitle / Town</label><input type="text" id="aw-ss" value="${escHTML(S.school.subtitle||'')}" placeholder="e.g. Saltpond, Central Region"></div>
+      <div class="fr"><label>Full Address</label><input type="text" id="aw-sa" value="${escHTML(S.school.address||'')}" placeholder="e.g. P.O. Box 12, Saltpond"></div>
+      <div class="fr">
+        <label>School Logo (optional)</label>
+        <div class="lupa" onclick="document.getElementById('awlfi').click()">
+          <input type="file" id="awlfi" accept="image/*" style="display:none" onchange="handleAWLogo(event)">
+          <div id="awlprev">${S.school.logo ? `<img src="${S.school.logo}" style="max-height:50px;max-width:110px;display:block;margin:0 auto">` : '<div style="font-size:22px">🖼</div><div class="hint">Click to upload (PNG/JPG, max 1.5MB)</div>'}</div>
+        </div>
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="awPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="awSaveSchool()">Next →</button>`
+  },
+  {
+    title: 'Academic Year & Term',
+    sub: 'Sets the correct fee items and reopening date on every bill.',
+    render: () => `
+      <div class="fr"><label>Academic Year</label><input type="text" id="aw-ay" value="${escHTML(S.academic.year||'')}" placeholder="e.g. 2025-2026"></div>
+      <div class="fr"><label>Current Term</label>
+        <div class="tg" style="margin-top:4px">
+          ${['1','2','3'].map(t=>`<button class="tgb aw-tbtn${S.academic.term===t?' active':''}" onclick="awSetTerm('${t}',this)">${['1st','2nd','3rd'][t-1]} Term</button>`).join('')}
+        </div>
+      </div>
+      <div class="fr"><label>School Reopening Date</label><input type="text" id="aw-rd" value="${escHTML(S.academic.reopening||'')}" placeholder="e.g. Monday, 8th September 2025"></div>
+      <div style="background:var(--cream-d);border-radius:8px;padding:11px;font-size:12px;color:var(--tmid);line-height:1.6">
+        <strong>Term differences:</strong><br>
+        • <strong>1st Term:</strong> includes Books fee<br>
+        • <strong>2nd Term:</strong> PTA / Building Fund &amp; Sports<br>
+        • <strong>3rd Term:</strong> base fees only
+      </div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="awPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="awSaveTerm()">Next →</button>`
+  },
+  {
+    title: 'Bank Payment Details',
+    sub: 'Printed on every bill so parents know where to pay.',
+    render: () => `
+      <div class="fr"><label>Bank Name</label><input type="text" id="aw-bn" value="${escHTML((S.bank||{}).name||'')}" placeholder="e.g. GCB Bank Ltd"></div>
+      <div class="fr"><label>Branch</label><input type="text" id="aw-bb" value="${escHTML((S.bank||{}).branch||'')}" placeholder="e.g. Saltpond Branch"></div>
+      <div class="fr"><label>Account Name</label><input type="text" id="aw-ban" value="${escHTML((S.bank||{}).accountName||'')}" placeholder="e.g. St. Mary's Catholic School"></div>
+      <div class="fr"><label>Account Number</label><input type="text" id="aw-bac" value="${escHTML((S.bank||{}).account||'')}" placeholder="e.g. 1234567890"></div>
+      <div class="hint">Leave blank to hide payment details from bills.</div>`,
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="awPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="awSaveBank()">Next →</button>`
+  },
+  {
+    title: 'Transport Zones & Fees',
+    sub: 'Enter each transport zone name and the fee per class level.',
+    render: () => {
+      const lvKeys = ['nursery','kg','lp','up','jhs'];
+      const lvLabels = {nursery:'Nur',kg:'KG',lp:'LP',up:'UP',jhs:'JHS'};
+      const rows = awTrans.filter(z=>z.id!=='none').map((z,zi)=>`
+        <tr>
+          <td><input type="text" value="${escHTML(z.label)}" style="width:100%;border:1px solid var(--bdr);border-radius:4px;padding:4px 6px;font-size:12px;font-family:'DM Sans',sans-serif" onchange="awTrans[${zi}].label=this.value"></td>
+          ${lvKeys.map(lv=>`<td style="padding:3px 4px"><input type="number" min="0" step="1" value="${(z.fees||{})[lv]||0}" style="width:52px;border:1px solid var(--bdr);border-radius:4px;padding:3px 4px;font-size:12px;text-align:right;font-family:'DM Sans',sans-serif" onchange="awTrans[${zi}].fees['${lv}']=parseFloat(this.value)||0"></td>`).join('')}
+        </tr>`).join('');
+      return `
+        <div style="font-size:12px;color:var(--tmid);margin-bottom:10px">Day Student is always GH¢ 0.00 — only enter zones with a bus fee.</div>
+        <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="background:var(--cream-d)">
+            <th style="padding:5px 7px;text-align:left;border:1px solid var(--bdr)">Zone Name</th>
+            ${lvKeys.map(lv=>`<th style="padding:5px 4px;text-align:center;border:1px solid var(--bdr)">${lvLabels[lv]}</th>`).join('')}
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        </div>
+        <div class="hint" style="margin-top:8px">You can rename zones and adjust fees later in Settings &amp; Fees.</div>`;
+    },
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="awPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="awSaveTrans()">Next →</button>`
+  },
+  {
+    title: 'Fee Amounts',
+    sub: 'Enter the key fee amounts for each class level.',
+    render: () => {
+      const lvOrder = ['nursery','kg','lp','up','jhs'];
+      const lvLabels = {nursery:'Nursery',kg:'Kindergarten',lp:'Lower Primary',up:'Upper Primary',jhs:'JHS'};
+      const keyItems = ['tuition','stationary','maintenance','exams','ict','books','pta','sports'];
+      const termLabel = {all:'All terms','1':'Term 1 only','2':'Term 2 only','3':'Term 3 only'};
+      return lvOrder.map(lv => {
+        const lvF = S.fees[lv]; if (!lvF) return '';
+        const itemRows = lvF.items.filter(it=>keyItems.includes(it.id)).map((it,i)=>`
+          <tr>
+            <td style="padding:3px 7px;font-size:12px;border:1px solid var(--cream-d)">${it.label}</td>
+            <td style="padding:3px 4px;border:1px solid var(--cream-d)"><input type="number" min="0" step="0.01" value="${it.amount}" style="width:70px;border:1px solid var(--bdr);border-radius:4px;padding:3px 5px;font-size:12px;text-align:right;font-family:'DM Sans',sans-serif" onchange="S.fees['${lv}'].items[${i}].amount=parseFloat(this.value)||0"></td>
+            <td style="padding:3px 5px;font-size:11px;color:var(--tlt);border:1px solid var(--cream-d)">${termLabel[it.terms]||''}</td>
+          </tr>`).join('');
+        const feedRows = ['1','2','3'].map(t=>`
+          <tr>
+            <td style="padding:3px 7px;font-size:12px;color:#666;border:1px solid var(--cream-d)">Feeding (Term ${t})</td>
+            <td style="padding:3px 4px;border:1px solid var(--cream-d)"><input type="number" min="0" step="0.01" value="${(lvF.feeding||{})[t]||0}" style="width:70px;border:1px solid var(--bdr);border-radius:4px;padding:3px 5px;font-size:12px;text-align:right;font-family:'DM Sans',sans-serif" onchange="S.fees['${lv}'].feeding['${t}']=parseFloat(this.value)||0"></td>
+            <td style="padding:3px 5px;font-size:11px;color:var(--tlt);border:1px solid var(--cream-d)">Term ${t} only</td>
+          </tr>`).join('');
+        return `<div style="margin-bottom:14px">
+          <div style="font-weight:600;font-size:13px;color:var(--navy);padding:6px 0 5px;border-bottom:1px solid var(--bdr);margin-bottom:6px">${lvLabels[lv]}</div>
+          <table style="width:100%;border-collapse:collapse">${itemRows}${feedRows}</table>
+        </div>`;
+      }).join('');
+    },
+    actions: () => `<button class="btn btn-gh btn-sm" onclick="awPrev()">← Back</button><button class="btn btn-p btn-sm" onclick="awSaveFees()">Next →</button>`
+  },
+  {
+    title: 'Setup Complete!',
+    sub: 'Your bill generator is configured and ready to use.',
+    render: () => `
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:44px;margin-bottom:12px">✅</div>
+        <p style="font-size:14px;color:var(--tmid);line-height:1.8">
+          <strong>${escHTML(S.school.name||'(no name set)')}</strong><br>
+          ${S.school.subtitle ? escHTML(S.school.subtitle)+'<br>' : ''}
+          ${['1st','2nd','3rd'][parseInt(S.academic.term)-1]||''} Term · ${escHTML(S.academic.year||'')}
+          ${S.academic.reopening?'<br><span style="font-size:12px">Reopens: '+escHTML(S.academic.reopening)+'</span>':''}
+        </p>
+        <p style="margin-top:12px;font-size:12.5px;color:var(--tlt)">
+          You can fine-tune any amount in the <strong>Settings &amp; Fees</strong> tab at any time.
+          Use <strong>Download Portable App</strong> to distribute to other devices.
+        </p>
+      </div>`,
+    actions: () => `<button class="btn btn-p btn-sm" onclick="awFinish()">Start Using the App →</button>`
+  }
+];
+
+let awTerm = '3';
+
+function openAdminWiz() {
+  awStep = 1;
+  awTrans = JSON.parse(JSON.stringify(S.transport));
+  renderAdminWiz();
+  g('awo').classList.add('vis');
+}
+function closeAdminWiz() { g('awo').classList.remove('vis'); }
+function awNext() { awStep = Math.min(awStep+1, ADMIN_STEPS.length); renderAdminWiz(); }
+function awPrev() { awStep = Math.max(awStep-1, 1); renderAdminWiz(); }
+
+function renderAdminWiz() {
+  const step = ADMIN_STEPS[awStep-1];
+  g('awsi').innerHTML = ADMIN_STEPS.map((_,i)=>
+    `<div class="wsd${i+1<awStep?' done':i+1===awStep?' active':''}"></div>`).join('');
+  g('awstitle').textContent = step.title;
+  g('awssub').textContent = step.sub;
+  g('awb').innerHTML = step.render();
+  g('awa').innerHTML = step.actions();
+}
+
+function awSetTerm(t, btn) {
+  awTerm = t;
+  document.querySelectorAll('.aw-tbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  S.academic.term = t;
+}
+
+function handleAWLogo(e) {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 1.5*1024*1024) { toast('err','Image too large'); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    S.school.logo = ev.target.result;
+    const p = g('awlprev');
+    if (p) p.innerHTML = `<img src="${S.school.logo}" style="max-height:50px;max-width:110px;display:block;margin:0 auto">`;
+    saveS();
+  };
+  r.readAsDataURL(f);
+}
+
+function awSaveSchool() {
+  S.school.name    = (g('aw-sn')||{}).value || '';
+  S.school.subtitle= (g('aw-ss')||{}).value || '';
+  S.school.address = (g('aw-sa')||{}).value || '';
+  saveS(); updateHeader();
+  awNext();
+}
+
+function awSaveTerm() {
+  S.academic.year     = (g('aw-ay')||{}).value || '';
+  S.academic.term     = awTerm || S.academic.term;
+  S.academic.reopening= (g('aw-rd')||{}).value || '';
+  saveS(); updateHeader();
+  awNext();
+}
+
+function awSaveBank() {
+  if (!S.bank) S.bank = {};
+  S.bank.name        = (g('aw-bn')||{}).value || '';
+  S.bank.branch      = (g('aw-bb')||{}).value || '';
+  S.bank.accountName = (g('aw-ban')||{}).value || '';
+  S.bank.account     = (g('aw-bac')||{}).value || '';
+  saveS();
+  awNext();
+}
+
+function awSaveTrans() {
+  // Merge edited awTrans back into S (keeping none zone)
+  const noneZone = S.transport.find(z=>z.id==='none');
+  S.transport = [...awTrans.filter(z=>z.id!=='none'), ...(noneZone?[noneZone]:[])];
+  delete S._blank; // partial completion — no longer fully blank
+  saveS();
+  [1,2].forEach(n=>populateTrans(n));
+  awNext();
+}
+
+function awSaveFees() {
+  saveS();
+  updatePreview();
+  awNext();
+}
+
+function awFinish() {
+  delete S._blank;
+  saveS();
+  updateHeader();
+  renderSettingsUI();
+  updatePreview();
+  [1,2].forEach(n=>{ populateClass(n); populateTrans(n); });
+  onLvlChange(1); onLvlChange(2);
+  closeAdminWiz();
+  toast('ok', '✓ Setup complete! Your school data is saved.');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+function init() {
+  S = loadS();
+
+  // Ensure structure integrity
+  if (!S.transport) S.transport = JSON.parse(JSON.stringify(DEFS.transport));
+  if (!S.bank) S.bank = JSON.parse(JSON.stringify(DEFS.bank));
+  if (!S.school.address) S.school.address = DEFS.school.address;
+  if (!S.academic.reopening) S.academic.reopening = '';
+  for (const lv of Object.keys(DEFS.fees)) {
+    if (!S.fees[lv]) S.fees[lv] = JSON.parse(JSON.stringify(DEFS.fees[lv]));
+  }
+
+  updateHeader();
+  [1,2].forEach(n => { populateClass(n); populateTrans(n); });
+  onLvlChange(1); onLvlChange(2);
+  updatePreview();
+
+  // First run: open normal wizard. After purge: admin wizard auto-opened by purgeAll().
+  if (!localStorage.getItem('saSchoolBillSettings') && __EMBEDDED__ === null) {
+    setTimeout(openWizard, 600);
+  } else if (isBlank(S)) {
+    setTimeout(openAdminWiz, 600);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
